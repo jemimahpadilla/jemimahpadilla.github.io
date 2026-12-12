@@ -55,21 +55,21 @@ header .btn{min-height:44px;padding:0 20px;flex:none}
 
 <style>
 .hero{background:var(--black);color:var(--ivory);padding-top:clamp(40px,6vw,88px)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr);gap:clamp(28px,5vw,80px);align-items:center}
-.avail{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(200,169,106,.45);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:500;margin-bottom:28px;color:#e8dcc2}
+.hero{overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(32px,6vw,104px);align-items:center}
+.avail{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(200,169,106,.45);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:500;margin-bottom:44px;color:#e8dcc2}
 .avail i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.hero h1{font-size:calc(clamp(36px,4.5vw,62px)*var(--hs));line-height:1.04;letter-spacing:-.03em}
-.hero p{font-size:clamp(17px,1.7vw,19px);max-width:40ch;margin:26px 0 36px;color:#cfc6b5}
+.hero h1{font-size:calc(clamp(36px,4.5vw,62px)*var(--hs));line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.hero p{font-size:clamp(17px,1.7vw,19px);max-width:none;margin:36px 0 52px;line-height:1.85;color:#cfc6b5}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .hero .btn:not(.gold){color:var(--ivory);border-color:rgba(251,248,242,.5)}
 .hero .btn:not(.gold):hover{border-color:var(--gold);color:var(--gold)}
 .hero{padding-bottom:0}
 .hero .wrap{align-items:stretch}
-.hero .wrap>div:first-child{align-self:center;padding-bottom:clamp(40px,6vw,88px)}
-.art{position:relative;overflow:hidden;margin-right:calc(-1*max(5vw,16px) + 8px)}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left bottom}
-.art img{width:100%;height:auto}
-@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .wrap>div:first-child{padding-bottom:8px}.art{justify-self:center;max-width:none;margin-inline:calc(-1*max(5vw,16px))}.art img{position:static;height:auto}}
+.hero .wrap>div:first-child{align-self:center;padding:0 0 clamp(64px,9vw,128px) clamp(0px,2.5vw,40px)}
+.art{position:relative;margin-right:calc(-1*max(5vw,16px) - clamp(0px,4vw,64px))}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right bottom;transform:translateX(calc(-1*clamp(12px,2vw,32px)))}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero .wrap>div:first-child{padding:0 0 8px}.art img{transform:none}.art{justify-self:center;max-width:none;margin-inline:calc(-1*max(5vw,16px))}.art img{position:static;height:auto}}
 </style>
 <section class="hero band" id="top">
   <div class="wrap">
@@ -483,6 +483,18 @@ document.getElementById('copy').addEventListener('click',async e=>{
  setTimeout(()=>b.textContent='Copy message',2500);
 });
 document.getElementById('yr').textContent=new Date().getFullYear();
+function fitHero(){
+ const h=document.querySelector('.hero h1'),p=document.querySelector('.hero p');if(!h||!p)return;
+ for(const [el,n,min] of [[h,2,24],[p,3,13]]){
+  el.style.fontSize='';
+  if(n===3&&innerWidth<=860)continue;
+  let fs=parseFloat(getComputedStyle(el).fontSize),i=0;
+  const lines=()=>Math.round(el.getBoundingClientRect().height/parseFloat(getComputedStyle(el).lineHeight));
+  while(lines()>n&&fs>min&&i++<60){fs-=1;el.style.fontSize=fs+'px';if(Math.abs(parseFloat(getComputedStyle(el).fontSize)-fs)>.5)break}
+ }
+}
+let fitT=0;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(fitHero,60)};
+fitHero();window.addEventListener('resize',refit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitHero);document.addEventListener('input',refit);
 
 const FONTS={'Montserrat':'400;500;600;700','Poppins':'400;500;600;700','Raleway':'400;500;600;700','Inter':'400;500;600;700','Work Sans':'400;500;600;700','Lato':'400;700','Playfair Display':'400;500;600;700','Cormorant Garamond':'400;500;600;700','Libre Baskerville':'400;700'};
 const DEF={bg:'#fbf8f2',ink:'#16140f',gold:'#c8a96a',black:'#060606',sand:'#e6dccb',fh:'Montserrat',fb:'Montserrat',hs:1,sp:1,r:4,css:'',ts:'',h1:'',h2:'',h3:'',lsh:-0.02,lsb:0,lh:1.7,ps:1,ls:0};
@@ -509,6 +521,7 @@ function applyStyle(){
  const s=st(),c=k=>hex(s[k])||DEF[k],f=k=>FONTS[s[k]]?s[k]:DEF[k],n=(k,a,b)=>Math.min(b,Math.max(a,Number(s[k])||DEF[k]));
  loadFont(f('fh'));loadFont(f('fb'));
  $('custom').textContent=`:root{--bg:light-dark(${c('bg')},#16140f);--ink:light-dark(${c('ink')},#f3eee4);--sand:light-dark(${c('sand')},#2c271f);--gold:${c('gold')};--black:${c('black')};--fh:"${f('fh')}";--fb:"${f('fb')}";--hs:${n('hs',.8,1.3)};--sp:${n('sp',.5,1.6)};--r:${n('r',0,24)}px}\n`+typoCss(s)+String(s.css||'')+'\n'+rulesCss();
+ try{refit()}catch(e){}
 }
 applyStyle();
 const edbtn=$('edbtn'),ed=$('ed'),msg=$('edmsg');
