@@ -245,15 +245,15 @@ form>.btn{grid-column:1/-1;justify-self:start}
 #done{display:none;grid-column:1/-1;background:var(--sand2);border-radius:4px;padding:20px;border:1px solid var(--gold)}
 #done pre{white-space:pre-wrap;font:15px/1.6 var(--fb),sans-serif;background:var(--card);border:1px solid var(--line);padding:14px;border-radius:4px;margin:12px 0}
 #done .btn{min-height:44px}
-#contact .wrap{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);grid-template-areas:"intro intro" "form art";row-gap:clamp(32px,4vw,56px);column-gap:clamp(28px,4vw,56px);align-items:stretch}
+#contact .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro intro" "art form";row-gap:clamp(32px,4vw,56px);column-gap:clamp(28px,4vw,56px);align-items:stretch}
 #contact .wrap>div:first-child{grid-area:intro;display:flex;flex-direction:column;align-items:center;text-align:center}
 #contact .wrap>div:first-child .rule{margin-inline:auto}
 #contact .lead{margin-inline:auto;max-width:52ch}
 #contact form{grid-area:form;gap:14px;padding:clamp(20px,2.6vw,32px)}
 #contact textarea{min-height:104px}
-.cta-art{grid-area:art;position:relative;min-height:320px;margin-right:calc(-1*max(5vw,16px) + 4px)}
-.cta-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left center;display:block}
-@media(max-width:860px){#contact .wrap,form{grid-template-columns:minmax(0,1fr)}#contact .wrap{grid-template-areas:"intro" "form" "art"}.cta-art{max-width:480px;justify-self:center;margin-right:0;min-height:0}.cta-art img{position:static;height:auto}}
+.cta-art{grid-area:art;position:relative;min-height:320px}
+.cta-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
+@media(max-width:860px){#contact .wrap,form{grid-template-columns:minmax(0,1fr)}#contact .wrap{grid-template-areas:"intro" "form" "art"}.cta-art{width:100%;max-width:480px;justify-self:center;margin-right:0;min-height:0}.cta-art img{position:static;height:auto}}
 </style>
 <section class="band" id="contact">
   <div class="wrap">
