@@ -536,3 +536,134 @@ textarea.field{height:146px;padding:14px 15px;resize:vertical}
 @media (max-width:1100px){.contact-wrap>div:first-child{margin-top:0}}
 .f-social .ics{gap:25.6px}
 .f-social svg{width:30px;height:30px}
+
+.cta-stripes.bottom.full{right:0}
+
+/* ===== Tablet & mobile refinements ===== */
+@media (max-width:1380px){
+  .page-hero-copy{left:5vw;right:5vw;width:auto}
+}
+@media (max-width:1100px){
+  .page-hero-copy h1{font-size:52px;line-height:62px;letter-spacing:4.5px}
+  .page-hero-copy p{width:auto;max-width:640px}
+  .video{width:auto;height:auto;aspect-ratio:847/544;margin:72px 6vw 0}
+  .play{left:50%;top:50%;transform:translate(-50%,-50%)}
+  .video:hover .play{transform:translate(-50%,-50%) scale(1.06)}
+  .partners h2{line-height:1.25}
+  .svc-row>div:last-child{grid-column:2}
+  .services,.why,.testimonials,.faq,.building{padding-top:120px}
+  .services{padding-bottom:100px}.why{padding-bottom:120px}.testimonials{padding-bottom:100px}.faq{padding-bottom:110px}
+  .services h2,.why h2,.faq h2{margin-bottom:64px}
+  .slider-ctrl{margin-top:64px}.testimonials .slider-ctrl{margin-top:64px}
+  .intro{padding:96px 0 110px}
+  .sec{padding:110px 0}
+  .stats{padding-top:110px}
+  .building{background:linear-gradient(180deg,var(--dark) 0,var(--dark) 62%,var(--orange) 62%)}
+  .hero-copy{max-width:640px}
+  .split img{height:440px}
+  .t-page{column-gap:0}
+  .faq-grid>div{gap:24px!important}
+  .faq-grid{row-gap:24px}
+  .why-grid{row-gap:48px}
+  .about-text{padding:44px 6vw 52px}
+  .proj-grid,.box-grid{gap:24px}
+}
+@media (min-width:641px) and (max-width:1100px){
+  .hero{padding-top:150px}
+  .hero .wrap{flex-direction:row;align-items:center;gap:40px}
+  .hero-copy{order:2;flex:1}
+  .hero-collage{order:1;flex:1;max-width:46%}
+  .hero-copy h1{font-size:38px;line-height:48px}
+  .hero-copy p{font-size:18px;line-height:25px}
+  .certs{position:absolute;left:6vw;bottom:40px;order:0}
+  .why-grid{grid-template-columns:1fr 1fr;column-gap:4vw}
+  .t-page{grid-template-columns:1fr;max-width:640px;margin:0 auto}
+  .faq-grid{grid-template-columns:1fr 1fr;column-gap:4vw}
+  .faq-item summary span{max-width:none}
+  .stats-row .stat{width:calc(25% - 18px)}
+  .contact-wrap{grid-template-columns:1fr}
+  .info-cards{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  .page-hero{height:auto;min-height:480px}
+  .page-hero-copy{position:relative;left:auto;right:auto;top:auto;padding:150px 6vw 130px}
+  .page-hero-copy h1{font-size:34px;line-height:42px;letter-spacing:3px}
+  .services,.why,.testimonials,.faq,.building,.sec{padding-top:88px}
+  .services{padding-bottom:80px}.why{padding-bottom:88px}.testimonials{padding-bottom:80px}.faq{padding-bottom:88px}
+  .sec{padding-bottom:88px}
+  .intro{padding:72px 0 88px}
+  .stats{padding-top:80px}
+  .svc-row{grid-template-columns:1fr;gap:18px;padding:40px 0}
+  .svc-row>div:last-child{grid-column:1}
+  .svc-row img{width:72px!important;height:72px!important}
+  .svc-row h3{font-size:26px;line-height:32px}
+  .hours div{flex-wrap:wrap;column-gap:12px;line-height:26px;padding:3px 0}
+  .hours b{white-space:nowrap}
+  .contact-title{padding:0!important}
+  .contact-wrap{gap:48px}
+  .info{padding:20px}
+  .t-card img{width:120px}
+  .quote-card h3{font-size:30px;line-height:38px}
+  .cta{padding-top:96px}
+  .cta-copy .h-xl{font-size:34px;line-height:42px}
+  .timeline{row-gap:36px}
+  .split h2{font-size:30px;line-height:38px}
+  .filters{gap:10px}.filters button{height:44px;padding:0 16px;font-size:14px}
+  .team{gap:20px}
+  .member img{height:260px}
+  .f-left,.f-right{padding:52px 6vw}
+  .why-item{gap:20px}.why-item img{width:64px;height:64px}
+}
+@media (min-width:641px) and (max-width:1100px){
+  .hero .wrap{flex-direction:column;align-items:flex-start;gap:48px}
+  .hero-copy{order:1;flex:none;max-width:620px}
+  .hero-collage{order:2;flex:none;max-width:560px;width:70%}
+  .hero{padding-bottom:180px}
+  .hero-copy h1{font-size:44px;line-height:56px}
+  .t-page{max-width:none;margin:0;padding:0 max(6vw,calc(50% - 320px))}
+}
+
+/* Slanted slider dots (all sliders) */
+.dots{gap:14px}
+.dots button{height:8px;width:34px;transform:skewX(-35deg);background:rgba(255,255,255,.35);border-radius:0}
+.dots button.on{width:56px;background:var(--dark)}
+.dots button:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+
+/* Testimonials: lighter card shadow, nothing heavy below */
+.t-card{box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.t-viewport{padding-bottom:24px;margin-bottom:-24px}
+
+.faq .faq-item summary{font-weight:700}
+
+/* ===== Home page fixes ===== */
+/* Service cards grow with their text instead of cutting it off */
+.svc-card{height:auto;min-height:566px;padding-bottom:56px}
+.cards{align-items:stretch}
+
+/* FAQ: keep the arrow clear of the question text */
+.faq-item summary{gap:18px}
+
+@media (max-width:1100px){
+  .svc-card{min-height:0}
+  /* About photo: keep the worker's face in frame */
+  .about-card>img{object-position:center 22%}
+  /* Stats: side margins so the boxes don't touch the screen edges */
+  .stats-row{padding:0 6vw}
+  /* Testimonials: less empty space above the cards */
+  .t-viewport{margin-top:72px}
+}
+@media (min-width:641px) and (max-width:1100px){
+  /* Certification logos were pushed below the hero and hidden */
+  .certs{position:static;order:3;margin-top:8px}
+}
+@media (max-width:640px){
+  /* Certification logos on one row */
+  .certs{flex-wrap:nowrap;gap:0 18px;justify-content:space-between;width:100%}
+  .certs img:nth-child(n){height:34px;width:auto;max-width:31%;object-fit:contain;margin-left:0}
+  .faq h2{line-height:38px}
+  .faq-item summary{padding:16px 20px 16px 22px;min-height:76px}
+  .stats-row{padding:0 5vw}
+  .t-viewport{margin-top:56px}
+  .f-social .ics{margin-left:0}
+  .svc-card{padding-bottom:48px}
+}

@@ -15,27 +15,59 @@
     var track = vp.firstElementChild;
     var ctrl = vp.parentElement.querySelector('.slider-ctrl');
     if (!ctrl) return;
-    var dots = ctrl.querySelectorAll('.dots button');
+    var dotBox = ctrl.querySelector('.dots');
+    var dots = [];
     var prev = ctrl.querySelector('.prev'), next = ctrl.querySelector('.next');
-    var max = dots.length - 1, i = 0;
+    var isCards = track.classList.contains('cards');
+    var max = 0, i = 0;
     function step() {
       var first = track.children[0], second = track.children[1];
       return second ? second.getBoundingClientRect().left - first.getBoundingClientRect().left : vp.clientWidth;
+    }
+    function visible() {
+      if (!isCards) return 1;
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return Math.max(1, Math.round((vp.clientWidth + gap) / step()));
+    }
+    // One dot per position, so every card can be reached at every screen size
+    function buildDots() {
+      var count = Math.max(1, track.children.length - visible() + 1);
+      if (count === dots.length) return;
+      dotBox.innerHTML = '';
+      dots = [];
+      for (var k = 0; k < count; k++) {
+        var d = document.createElement('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', 'Slide ' + (k + 1));
+        d.addEventListener('click', go.bind(null, k));
+        dotBox.appendChild(d);
+        dots.push(d);
+      }
+      max = count - 1;
+      ctrl.style.display = count > 1 ? '' : 'none';
     }
     function go(n) {
       i = Math.max(0, Math.min(max, n));
       track.style.transform = 'translateX(' + (-i * step()) + 'px)';
       dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
-      if (track.classList.contains('cards')) {
-        var vis = Math.max(1, Math.round((vp.clientWidth + 61) / step()));
+      if (isCards) {
+        var vis = visible();
         Array.prototype.forEach.call(track.children, function (c, k) { c.classList.toggle('off', k < i || k >= i + vis); });
       }
       prev.disabled = i === 0; next.disabled = i === max;
     }
     prev.addEventListener('click', function () { go(i - 1); });
     next.addEventListener('click', function () { go(i + 1); });
-    dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
-    window.addEventListener('resize', function () { go(i); });
+    // Swipe on touch screens
+    var x0 = null;
+    vp.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    vp.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1));
+    });
+    window.addEventListener('resize', function () { buildDots(); go(i); });
+    buildDots();
     track.classList.add('no-anim'); go(0); void track.offsetWidth; track.classList.remove('no-anim');
   });
 
