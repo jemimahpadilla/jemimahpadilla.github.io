@@ -763,3 +763,8 @@ svg.bold .cut{fill:none!important;stroke:var(--orange)!important;stroke-width:1.
 .o-foot .edit-cart{margin:0}
 /* track-order form: full-height button when stacked on phone */
 @media (max-width:640px){.form.inline .btn{height:5.6rem;min-height:5.6rem;width:100%}}
+/* support page colours (from the edit panel) */
+.contact-sec{background:#285954}
+.contact-sec .contact-head .ctitle,.contact-sec .contact-head .plead{color:var(--cream)}
+.contact-sec .form.card{background:#fbf7f2}
+.contact-sec .form :is(input:not([type=checkbox]),select,textarea),#track-order .form :is(input,select,textarea){background:#fbf7f2;border-color:#285954}
