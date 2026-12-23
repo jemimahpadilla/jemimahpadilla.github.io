@@ -752,3 +752,7 @@ svg.bold .cut{fill:none!important;stroke:var(--orange)!important;stroke-width:1.
 .rs-btn{background:var(--orange)}
 .rs-btn:hover{background:#e8853a}
 .rs-btn[disabled]{background:var(--orange);opacity:.4}
+
+/* product page reviews: teal band */
+.pd-revs{background:var(--teal)}
+.pd-revs .ctitle{color:var(--cream)}
