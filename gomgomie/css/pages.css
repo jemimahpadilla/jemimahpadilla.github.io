@@ -73,10 +73,10 @@
 .stp h3{font-size:3.4rem;color:var(--teal)}
 .stp p{font-size:2.5rem;line-height:3.4rem;margin-top:1.4rem}
 
-.pcta{background:var(--teal);color:var(--cream);text-align:left;padding:12rem 0 0;overflow:visible;position:relative;z-index:2}
+.pcta{background:var(--teal);color:var(--cream);text-align:left;padding:6rem 0 0;overflow:visible;position:relative;z-index:2}
 .pcta-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:end}
 .pcta-txt{padding-bottom:14rem;align-self:center}
-.pcta-bear{--bw:min(100%,62rem);width:var(--bw);height:auto;justify-self:end;display:block;position:relative;z-index:3;clip-path:inset(0 0 45.78% 0);margin-bottom:calc(var(--bw) * -.601)}
+.pcta-bear{--bw:min(100%,62rem);width:var(--bw);height:auto;justify-self:end;display:block;position:relative;z-index:3;clip-path:inset(0 0 36% 0);margin-bottom:calc(var(--bw) * -.4727)}
 .pcta h2{font-size:6rem;color:var(--cream)}
 .pcta p{font-size:3rem;margin:2rem 0 4.4rem}
 .pcta .btn{padding:0 6rem}
@@ -756,3 +756,10 @@ svg.bold .cut{fill:none!important;stroke:var(--orange)!important;stroke-width:1.
 /* product page reviews: teal band */
 .pd-revs{background:var(--teal)}
 .pd-revs .ctitle{color:var(--cream)}
+/* phone/tablet: keep the CTA sparkles off the heading and button */
+@media (max-width:1099px){.pcta-spark .sp1{left:auto;right:4%;top:4%}.pcta-spark .sp2{left:auto;right:16%;top:12%}.pcta-spark .sp4{left:auto;right:3%;top:58%}.pcta-spark .sp3{left:auto;right:30%;top:3%}}
+/* checkout summary: "Edit my order" and "Reset cart" on one row */
+.o-foot{margin-top:2.6rem;display:flex;align-items:center;justify-content:space-between;gap:1.6rem;flex-wrap:wrap}
+.o-foot .edit-cart{margin:0}
+/* track-order form: full-height button when stacked on phone */
+@media (max-width:640px){.form.inline .btn{height:5.6rem;min-height:5.6rem;width:100%}}

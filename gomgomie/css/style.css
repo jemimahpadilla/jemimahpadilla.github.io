@@ -102,6 +102,8 @@ h1,h2,h3,h4{font-family:var(--head);font-weight:700;line-height:1.2}
 .nav.stuck .nav-logo{--y:3}.nav.stuck .nav-links{--y:4.9}.nav.stuck .nav-buy{--y:3.8}.nav.stuck .nav-icons{--y:5.1}
 .mnav{display:none}
 
+.flavors .fl-bb{left:9.5rem;top:auto;bottom:15.5rem}
+.flavors .fl-go{left:auto;right:16.5rem;top:auto;bottom:6rem}
 /* ---------- HERO ---------- */
 .hero{background:var(--teal);height:95rem;overflow:hidden}
 .hero h1{--x:12.2;--y:29.6;font-size:6.1rem;line-height:7.3rem;color:var(--cream)}
@@ -645,6 +647,7 @@ h1,h2,h3,h4{font-family:var(--head);font-weight:700;line-height:1.2}
   .cmp-bags{top:-3.5rem;width:36%;left:7%}.cmp-jars{top:-2.6rem;width:24%;right:10%}
   .why .btn{width:32.5rem;margin-top:5rem}
   .deco.m{display:block;position:absolute;left:var(--mx);top:var(--my);width:var(--mw)!important;right:auto}
+  .flavors .deco.m{left:var(--mx);top:var(--my);right:auto;bottom:auto}
 
   .testi{padding:8rem 0 11rem}
   .testi .stars svg{width:2.6rem;height:2.6rem}.testi .stars{gap:.7rem}

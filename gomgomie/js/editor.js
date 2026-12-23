@@ -182,7 +182,7 @@
     if (m.bg) s.background = m.bg;
     if (m.fo) { s.setProperty('--field-outline', m.fo); el.setAttribute('data-fo', ''); }
     if (m.radius != null) s.borderRadius = m.radius + R;
-    if (m.w != null) { s.width = m.w + R; s.maxWidth = 'none'; if (isImg(el)) s.height = 'auto'; if (el.hasAttribute('data-ge-crop')) s.marginBottom = 'calc(' + m.w + R + ' * -.601)'; }
+    if (m.w != null) { s.width = m.w + R; s.maxWidth = 'none'; if (isImg(el)) s.height = 'auto'; if (el.hasAttribute('data-ge-crop')) s.marginBottom = 'calc(' + m.w + R + ' * -.4727)'; }
     if (m.h != null) s.height = m.h + R;
     if (m.op != null) s.opacity = m.op;
     if (m.rot) { s.rotate = m.rot + 'deg'; s.setProperty('--ge-rot', m.rot + 'deg'); }
