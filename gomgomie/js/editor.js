@@ -129,9 +129,16 @@
     if (blobUrls[src]) return Promise.resolve(blobUrls[src]);
     return idb.get(src.slice(4)).then(function (v) { if (!v) return null; blobUrls[src] = v; return v; }).catch(function () { return null; });
   }
+  var COMMON = ['bg', 'color', 'fo', 'hide'];
   function merged(e) {
     var out = {}, k;
     [e.all, e[bp()]].forEach(function (o) { if (o) for (k in o) out[k] = o[k]; });
+    /* a free (absolute) placement set for "all screens" is measured on a desktop layout, so on
+       tablets and phones it is left out and the element keeps its normal place */
+    if (bp() !== 'd' && e.all && e.all.mode === 'abs' && !(e[bp()] && e[bp()].mode)) ['mode', 'x', 'y', 'w', 'h'].forEach(function (c) { if (!(e[bp()] && e[bp()][c] != null)) delete out[c]; });
+    /* colours, outlines and hiding chosen on any screen size count on every screen size,
+       unless that screen size has its own value; position and size stay per screen size */
+    ['d', 't', 'm'].forEach(function (b) { var o = e[b]; if (!o || b === bp()) return; COMMON.forEach(function (c) { if (o[c] != null && out[c] == null) out[c] = o[c]; }); });
     return out;
   }
   function origInfo(el) {
@@ -323,6 +330,7 @@
     var src = e || g || {};
     if (inScope === false) return src[key];
     var m = {}; ['all', scope === 'all' ? 'all' : bp()].forEach(function (s) { if (src[s]) for (var k in src[s]) m[k] = src[s][k]; });
+    if (m[key] == null && COMMON.indexOf(key) >= 0) ['d', 't', 'm'].forEach(function (b) { if (m[key] == null && src[b] && src[b][key] != null) m[key] = src[b][key]; });
     return m[key];
   }
 

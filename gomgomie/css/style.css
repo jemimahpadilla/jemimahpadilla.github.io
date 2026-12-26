@@ -814,3 +814,21 @@ h1,h2,h3,h4{font-family:var(--head);font-weight:700;line-height:1.2}
 .btn:hover{box-shadow:none}
 /* editor: custom outline colour for form text fields */
 [data-fo] :is(input:not([type=checkbox]):not([type=radio]),select,textarea),:is(input,select,textarea)[data-fo]{border-color:var(--field-outline)!important}
+
+/* flavor fan: her new pouch photos, placed as she set them in the editor, scaled to every screen */
+.fan .fl{transition-duration:.667s,0s}
+.fan .fl-l2{left:-.615%;top:18.248%;width:29.822%}
+.fan .fl-r2{left:72.904%;top:16.752%;width:29.593%}
+.fan .fl-l1{left:17.178%;top:5.82%;width:28.237%}
+.fan .fl-r1{left:56.43%;top:5.032%;width:26.889%}
+.fan .fl-c{left:38.622%;top:-1.752%;width:23.074%}
+
+/* tablet fixes (641-1099px) */
+@media (min-width:641px) and (max-width:1099px){
+  .prods{display:flex;flex-wrap:wrap;justify-content:center}
+  .prods .prod{flex:0 0 calc((100% - 6rem)/3)}
+  .buy .btns{margin-top:11rem}
+  .foot .copy{display:none}
+  .pays{flex-wrap:nowrap}
+}
+@media (min-width:641px) and (max-width:1099px){.pays{gap:1.2rem}.pays img,.pays svg,.pays>*{width:7.4rem;height:auto}}
