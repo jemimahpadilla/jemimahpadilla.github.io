@@ -3,7 +3,7 @@
    puff out from the sealed edge, so the halves meet like a real heat-sealed pouch. */
 (function () {
   'use strict';
-  var boxes = document.querySelectorAll('.p3d');
+  var boxes = document.querySelectorAll('.p3d:not(.gum)');
   if (!boxes.length) return;
 
   /* ---------- tiny matrix helpers (column-major, like WebGL) ---------- */

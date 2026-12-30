@@ -847,3 +847,7 @@ svg.bold .cut{fill:none!important;stroke:var(--orange)!important;stroke-width:1.
   .p3d-ctl .p3d-play{min-width:7.2rem;padding:0 1.4rem}
   .th3d{font-size:1.1rem;right:.4rem;bottom:.4rem;padding:.4rem .6rem}
 }
+/* five thumbnails in one row when a product has both 3D views */
+.pd-thumbs.n5{grid-template-columns:repeat(5,1fr);gap:1.4rem}
+@media (max-width:640px){.pd-thumbs.n5{gap:.7rem}}
+@media (max-width:640px){.pd-thumbs.n5 .th3d{font-size:.9rem;padding:.3rem .5rem;right:.3rem;bottom:.3rem}}
