@@ -180,7 +180,7 @@
     box.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse' || document.body.classList.contains('ge-on')) return;
       if (e.target.closest('.gal-arr, .gal-dots')) { reset(); return; }
-      var gs = e.target.closest('.gs'); var img = gs && gs.querySelector('img');
+      var gs = e.target.closest('.gs'); var img = gs && !gs.classList.contains('gs-3d') && gs.querySelector('img');
       if (!img) { reset(); return; }
       if (cur !== img) { reset(); cur = img; gs.classList.add('zoomed'); }
       var ox = img.offsetLeft, oy = img.offsetTop;   // un-zoomed position inside its slide

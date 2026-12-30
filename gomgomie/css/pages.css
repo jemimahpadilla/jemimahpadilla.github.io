@@ -821,3 +821,29 @@ svg.bold .cut{fill:none!important;stroke:var(--orange)!important;stroke-width:1.
 @media (min-width:901px) and (max-width:1099px){
   .contact-body{grid-template-columns:.75fr 1.25fr;gap:4rem}
 }
+
+/* ---------- 3D pouch slide ---------- */
+.pd-main .gs-3d{padding:0}
+.p3d{position:relative;width:100%;height:100%}
+.p3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity .5s}
+.p3d.turning canvas{cursor:grabbing}
+.p3d.ready canvas{opacity:1}
+.p3d-still{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:52%;max-height:76%;object-fit:contain;transition:opacity .4s;pointer-events:none}
+.p3d.ready .p3d-still{opacity:0}
+.p3d-shadow{position:absolute;left:50%;bottom:9%;width:34%;height:5%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,0,.24),rgba(60,40,0,0));pointer-events:none}
+.p3d-chip,.p3d-ctl button{font:700 1.7rem/1 var(--body,inherit);color:#3b3b3b;background:#fff;border:0;border-radius:99rem;box-shadow:0 .4rem 1.4rem rgba(0,0,0,.08)}
+.p3d-chip{position:absolute;left:2.4rem;top:2.4rem;padding:1.3rem 2rem;pointer-events:none;z-index:2}
+.p3d-ctl{position:absolute;right:2.4rem;top:2.4rem;display:flex;gap:1rem;z-index:2}
+.p3d-ctl button{height:4.4rem;min-width:4.4rem;padding:0 1.4rem;cursor:pointer;transition:background .2s,color .2s}
+.p3d-ctl .p3d-play{min-width:9.6rem;padding:0 2rem}
+.p3d-ctl button:hover{background:var(--teal);color:#fff}
+.p3d-ctl button:focus-visible{outline:.3rem solid var(--orange,#e07a2b);outline-offset:.2rem}
+.th3d{position:absolute;right:.8rem;bottom:.8rem;z-index:1;font:800 1.4rem/1 var(--head);color:#fff;background:var(--teal);padding:.6rem .9rem;border-radius:99rem}
+@media (max-width:640px){
+  .p3d-chip,.p3d-ctl button{font-size:1.3rem}
+  .p3d-chip{left:1.4rem;top:1.4rem;padding:1rem 1.4rem}
+  .p3d-ctl{right:1.4rem;top:1.4rem;gap:.6rem}
+  .p3d-ctl button{height:3.6rem;min-width:3.6rem;padding:0 1rem}
+  .p3d-ctl .p3d-play{min-width:7.2rem;padding:0 1.4rem}
+  .th3d{font-size:1.1rem;right:.4rem;bottom:.4rem;padding:.4rem .6rem}
+}
