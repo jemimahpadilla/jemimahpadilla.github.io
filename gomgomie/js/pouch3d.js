@@ -22,80 +22,90 @@
   function rotX(t) { var c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; }
   function trans(x, y, z) { return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]; }
 
-  var VS = 'attribute vec3 p;attribute vec3 n;attribute vec2 uv;uniform mat4 M,P;varying vec3 vn,vp;varying vec2 vu;' +
-    'void main(){vec4 w=M*vec4(p,1.);vp=w.xyz;vn=mat3(M)*n;vu=uv;gl_Position=P*w;}';
-  var FS = 'precision mediump float;uniform sampler2D T;varying vec3 vn,vp;varying vec2 vu;' +
-    'void main(){vec4 c=texture2D(T,vu);if(c.a<.5)discard;vec3 N=normalize(vn);if(!gl_FrontFacing)N=-N;' +
-    'vec3 V=normalize(-vp);vec3 L=normalize(vec3(-.45,.55,.9));vec3 L2=normalize(vec3(.7,.1,.5));' +
-    'float d=max(dot(N,L),0.),d2=max(dot(N,L2),0.);vec3 H=normalize(L+V);float s=pow(max(dot(N,H),0.),46.)*.32;' +
-    'float rim=pow(1.-max(dot(N,V),0.),3.)*.12;' +
-    'vec3 col=c.rgb*(.76+.24*d+.08*d2)+vec3(s+rim);gl_FragColor=vec4(col,1.);}';
+  var VS = 'attribute vec3 p;attribute vec3 n;attribute vec2 uv;uniform mat4 M,P;varying vec3 vn;varying vec2 vu;' +
+    'void main(){vec4 w=M*vec4(p,1.);vn=mat3(M)*n;vu=uv;gl_Position=P*w;}';
+  /* matte paper: soft diffuse light only (no gloss, no glare). Facing the viewer it shows the artwork as printed. */
+  var FS = 'precision mediump float;uniform sampler2D T;varying vec3 vn;varying vec2 vu;' +
+    'void main(){vec4 c=texture2D(T,vu);vec3 N=normalize(vn);if(!gl_FrontFacing)N=-N;' +
+    'float d=max(dot(N,normalize(vec3(-.28,.32,.9))),0.);float f=.66+.36*d;' +
+    'gl_FragColor=vec4(c.rgb*min(f,1.),1.);}';
 
   function sh(gl, type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
 
-  /* build the puffed surface for one face from the outline mask */
-  function buildFace(mask, NX, NY, w, h, depth, side) {
-    var pos = [], uv = [], idx = [], nrm;
-    var z = new Float32Array((NX + 1) * (NY + 1));
-    for (var j = 0; j <= NY; j++) for (var i = 0; i <= NX; i++) {
-      var k = j * (NX + 1) + i, d = mask[k];
-      var u = i / NX, v = j / NY;
-      /* a flat heat-sealed rim around the edge, then a rounded pillow: steep near the seal, flat across the middle */
-      var t = Math.min(Math.max(d - 0.03, 0) / 0.19, 1), puff = Math.sqrt(1 - (1 - t) * (1 - t));
-      /* the top heat seal stays flat; the bottom gusset is a little fuller */
-      var seal = Math.min(Math.max((v - 0.045) / 0.07, 0), 1); seal = seal * seal * (3 - 2 * seal);
-      var full = 0.9 + 0.2 * v;
-      z[k] = side * depth * puff * seal * full;
-      pos.push((u - 0.5) * w, (0.5 - v) * h, z[k]);
-      uv.push(side > 0 ? u : 1 - u, v);
+  /* left/right edge of the pouch on each row of the front photo */
+  function rowEdges(img, rows) {
+    var W = 400, H = Math.round(400 * img.naturalHeight / img.naturalWidth);
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, W, H);
+    var a = cx.getImageData(0, 0, W, H).data, top = H, bot = 0, L = [], R = [], y, x;
+    for (y = 0; y < H; y++) {
+      var l = -1, r = -1;
+      for (x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 127) { if (l < 0) l = x; r = x; }
+      L.push(l); R.push(r);
+      if (l >= 0 && r - l > W * 0.2) { if (y < top) top = y; bot = y; }
     }
-    for (j = 0; j < NY; j++) for (i = 0; i < NX; i++) {
-      var a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, e = c + 1;
-      /* skip squares that are fully outside the pouch */
-      if (mask[a] <= 0 && mask[b] <= 0 && mask[c] <= 0 && mask[e] <= 0) continue;
-      idx.push(a, c, b, b, c, e);
+    var out = [];
+    for (var j = 0; j <= rows; j++) {
+      var v = (top + (bot - top) * j / rows), yy = Math.round(v), sl = 0, sr = 0, k = 0;
+      for (var q = -2; q <= 2; q++) { var t = Math.min(bot, Math.max(top, yy + q)); if (L[t] >= 0) { sl += L[t]; sr += R[t] + 1; k++; } }
+      out.push({ v: v / H, l: (sl / k) / W, r: (sr / k) / W });
     }
-    /* normals from the height field */
-    nrm = [];
-    var dx = w / NX, dy = h / NY;
-    for (j = 0; j <= NY; j++) for (i = 0; i <= NX; i++) {
-      var zl = z[j * (NX + 1) + Math.max(i - 1, 0)], zr = z[j * (NX + 1) + Math.min(i + 1, NX)];
-      var zu = z[Math.max(j - 1, 0) * (NX + 1) + i], zd = z[Math.min(j + 1, NY) * (NX + 1) + i];
-      var nx = -(zr - zl) / (2 * dx), ny = (zd - zu) / (2 * dy), nz = 1;
-      var L = Math.sqrt(nx * nx + ny * ny + 1);
-      nrm.push(nx / L * side, ny / L * side, nz / L * side);
-    }
-    return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), uv: new Float32Array(uv), idx: new Uint16Array(idx) };
+    return out;
   }
 
-  /* distance (as a share of the pouch width) from each grid point to the outline */
-  function outlineMask(img, NX, NY) {
-    var cv = document.createElement('canvas'); cv.width = NX + 1; cv.height = NY + 1;
-    var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, NX + 1, NY + 1);
-    var a = cx.getImageData(0, 0, NX + 1, NY + 1).data, W = NX + 1, Hh = NY + 1, INF = 1e9;
-    var D = new Float32Array(W * Hh), i, j, k;
-    for (k = 0; k < W * Hh; k++) D[k] = a[k * 4 + 3] > 127 ? INF : 0;
-    var ar = (img.naturalHeight / img.naturalWidth) * (NX / NY);  // cell height in cell widths
-    var dg = Math.sqrt(1 + ar * ar);
-    for (j = 0; j < Hh; j++) for (i = 0; i < W; i++) {
-      k = j * W + i; if (!D[k]) continue;
-      var m = (i ? D[k - 1] : 0) + 1, t;
-      t = (j ? D[k - W] : 0) + ar; if (t < m) m = t;
-      t = (i && j ? D[k - W - 1] : 0) + dg; if (t < m) m = t;
-      t = (i < W - 1 && j ? D[k - W + 1] : 0) + dg; if (t < m) m = t;
-      if (m < D[k]) D[k] = m;
+  /* stand-up pouch: thin heat seal at the top, filling out towards the bottom, a flat oval base to stand on */
+  function buildPouch(img, w, h) {
+    var NX = 48, NY = 120, rows = rowEdges(img, NY), TMAX = 0.46 * w;
+    var faces = [], side, i, j;
+    function thick(v) {           // full front-to-back depth at height v (0 top, 1 bottom)
+      var a = Math.min(Math.max((v - 0.06) / 0.36, 0), 1);
+      var body = 1 - Math.pow(1 - a, 2.6);                       // tapers only near the top seal
+      var b = Math.min(Math.max((v - 0.8) / 0.2, 0), 1);
+      var foot = 1 - 0.18 * b * b;                               // rounds in a little into the base
+      return TMAX * body * foot * (0.82 + 0.18 * v);             // fullest low down, like a filled pouch
     }
-    for (j = Hh - 1; j >= 0; j--) for (i = W - 1; i >= 0; i--) {
-      k = j * W + i; if (!D[k]) continue;
-      var m2 = D[k], t2;
-      t2 = (i < W - 1 ? D[k + 1] : 0) + 1; if (t2 < m2) m2 = t2;
-      t2 = (j < Hh - 1 ? D[k + W] : 0) + ar; if (t2 < m2) m2 = t2;
-      t2 = (i < W - 1 && j < Hh - 1 ? D[k + W + 1] : 0) + dg; if (t2 < m2) m2 = t2;
-      t2 = (i && j < Hh - 1 ? D[k + W - 1] : 0) + dg; if (t2 < m2) m2 = t2;
-      D[k] = m2;
+    var v0 = rows[0].v, v1 = rows[NY].v;
+    for (side = 1; side >= -1; side -= 2) {
+      var pos = [], uv = [], idx = [];
+      for (j = 0; j <= NY; j++) {
+        var R = rows[j], t = (R.v - v0) / (v1 - v0), T = thick(t), y = (0.5 - R.v) * h;
+        var vv = Math.min(Math.max(R.v, v0 + 0.003), v1 - 0.004);
+        for (i = 0; i <= NX; i++) {
+          var s = i / NX, x = R.l + (R.r - R.l) * s, e = 2 * s - 1;
+          var z = side * T / 2 * Math.sqrt(Math.max(1 - e * e, 0));
+          pos.push((x - 0.5) * w, y, z);
+          var u = R.l + 0.004 + (R.r - R.l - 0.008) * s;
+          uv.push(side > 0 ? u : 1 - u, vv);
+        }
+      }
+      for (j = 0; j < NY; j++) for (i = 0; i < NX; i++) {
+        var A = j * (NX + 1) + i, B = A + 1, C = A + NX + 1, D = C + 1;
+        if (side > 0) idx.push(A, C, B, B, C, D); else idx.push(A, B, C, B, D, C);
+      }
+      faces.push({ pos: pos, uv: uv, idx: idx });
     }
-    for (k = 0; k < W * Hh; k++) D[k] = D[k] / NX;
-    return D;
+    /* the base: joins the bottom rows of the front and back, coloured from the bottom of each panel */
+    var base = { pos: [], uv: [], idx: [] }, last = NY * (NX + 1);
+    for (side = 0; side < 2; side++) for (i = 0; i <= NX; i++) {
+      var k = (last + i) * 3, f = faces[side];
+      base.pos.push(f.pos[k], f.pos[k + 1], f.pos[k + 2]);
+      base.uv.push(f.uv[(last + i) * 2], f.uv[(last + i) * 2 + 1] - 0.006);
+    }
+    for (i = 0; i < NX; i++) { var a1 = i, a2 = i + 1, b1 = NX + 1 + i, b2 = b1 + 1; base.idx.push(a1, a2, b1, a2, b2, b1); }
+    faces.push(base);
+    return faces.map(function (f, n) { return pack(f, n === 1 ? 1 : 0); });
+  }
+  function pack(f, tex) {
+    var P = f.pos, I = f.idx, N = new Float32Array(P.length), k;
+    for (k = 0; k < I.length; k += 3) {      // smooth normals from the triangles
+      var a = I[k] * 3, b = I[k + 1] * 3, c = I[k + 2] * 3;
+      var ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2];
+      var vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      [a, b, c].forEach(function (o) { N[o] += nx; N[o + 1] += ny; N[o + 2] += nz; });
+    }
+    for (k = 0; k < N.length; k += 3) { var L = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1; N[k] /= L; N[k + 1] /= L; N[k + 2] /= L; }
+    return { pos: new Float32Array(P), nrm: N, uv: new Float32Array(f.uv), idx: new Uint16Array(I), tex: tex };
   }
 
   function load(src) {
@@ -108,10 +118,8 @@
     if (!gl) return;   // no WebGL: the still photo stays
     Promise.all([load(box.dataset.front), load(box.dataset.back)]).then(function (ims) {
       var front = ims[0], back = ims[1];
-      var NX = 80, NY = Math.round(80 * front.naturalHeight / front.naturalWidth);
-      var mask = outlineMask(front, NX, NY);
-      var w = 1, h = front.naturalHeight / front.naturalWidth, depth = 0.075;
-      var faces = [buildFace(mask, NX, NY, w, h, depth, 1), buildFace(mask, NX, NY, w, h, depth, -1)];
+      var w = 1, h = front.naturalHeight / front.naturalWidth;
+      var faces = buildPouch(front, w, h);
 
       var pr = gl.createProgram();
       gl.attachShader(pr, sh(gl, gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl, gl.FRAGMENT_SHADER, FS));
@@ -129,13 +137,14 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         return t;
       }
-      var parts = faces.map(function (f, i) {
-        return { p: buf(f.pos), n: buf(f.nrm), u: buf(f.uv), i: buf(f.idx, gl.ELEMENT_ARRAY_BUFFER), c: f.idx.length, t: tex(i ? back : front) };
+      var frontT = tex(front), backT = tex(back);
+      var parts = faces.map(function (f) {
+        return { p: buf(f.pos), n: buf(f.nrm), u: buf(f.uv), i: buf(f.idx, gl.ELEMENT_ARRAY_BUFFER), c: f.idx.length, t: f.tex ? backT : frontT };
       });
       gl.enable(gl.DEPTH_TEST);
 
       /* ---------- state: turn, tilt, zoom ---------- */
-      var ry = -0.5, rx = 0.06, vy = 0, auto = true, zoom = 1, zoomT = 1, dragging = false, last = 0, lx = 0, ly = 0;
+      var hold = false, ry = -0.6, rx = 0.1, vy = 0, auto = true, zoom = 1, zoomT = 1, dragging = false, last = 0, lx = 0, ly = 0;
       var playBtn = box.querySelector('[data-p3d=play]');
       function size() {
         var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
@@ -172,7 +181,7 @@
         if (!dragging) {
           if (auto) ry += dt * 0.55;
           ry += vy * dt; vy *= Math.pow(0.04, dt);
-          rx += (0.06 - rx) * Math.min(dt * 2.5, 1);
+          if (!hold) rx += (0.1 - rx) * Math.min(dt * 2.5, 1);
         }
         zoom += (zoomT - zoom) * Math.min(dt * 10, 1);
         draw();
@@ -195,7 +204,7 @@
       cv.addEventListener('pointermove', function (e) {
         if (!dragging) return;
         var now = performance.now(), dx = e.clientX - lx, dy = e.clientY - ly, k = 6.5 / Math.max(cv.clientWidth, 200);
-        ry += dx * k; rx = Math.max(-0.45, Math.min(0.45, rx + dy * k * 0.6));
+        ry += dx * k; rx = Math.max(-0.95, Math.min(0.95, rx + dy * k * 0.6));
         vy = dx * k / Math.max((now - last) / 1000, 0.008);
         lx = e.clientX; ly = e.clientY; last = now; e.stopPropagation(); e.preventDefault();
         if (!raf) draw();
@@ -212,6 +221,7 @@
       });
       window.addEventListener('resize', function () { if (!raf) draw(); });
 
+      box.p3dView = function (a, b) { ry = a; rx = b; vy = 0; auto = false; hold = true; if (playBtn) playBtn.textContent = 'Play'; draw(); };   // set an exact angle
       box.classList.add('ready');
       draw(); start();
     }).catch(function () { /* photos missing: keep the still image */ });
